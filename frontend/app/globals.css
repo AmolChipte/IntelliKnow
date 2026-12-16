@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+body {
+  background: linear-gradient(to left, #e3f1f8, #fffdf0);
+  color: #1e2a3a;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
+}

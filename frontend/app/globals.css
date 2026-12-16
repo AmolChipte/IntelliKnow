@@ -1,11 +1,29 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #1c2733;
+  --color-muted: #4d5b6b;
+  --color-line: #d5dbe3;
+  --color-canvas: #eef1f5;
+  --color-accent: #b4441f;
+  --color-accent-dark: #8a3014;
+  --color-accent-soft: #fbe6dd;
+}
+
 body {
-  background: linear-gradient(to left, #e3f1f8, #fffdf0);
-  color: #1e2a3a;
-  font-family: "Segoe UI", Tahoma, sans-serif;
+  background: white;
+  color: var(--color-ink);
+  font-family: "Segoe UI", system-ui, sans-serif;
 }
 
 button:not(:disabled) {
   cursor: pointer;
+}
+
+/* In the base layer, so Tailwind classes like outline-none can change it */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
 }

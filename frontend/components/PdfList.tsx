@@ -1,5 +1,5 @@
 import { ChangeEvent } from "react";
-import { getPdfLink } from "@/services/api";
+import PdfLink from "@/components/PdfLink";
 import { PdfFile } from "@/types";
 
 type Props = {
@@ -23,28 +23,22 @@ export default function PdfList({ pdfFiles, uploading, onUpload, onDelete }: Pro
 
   return (
     <section>
-      <h2 className="mb-2 font-semibold">Documents</h2>
+      <h2 className="mb-3 font-semibold">Documents</h2>
 
-      <label className="mb-2 block cursor-pointer rounded border border-dashed border-blue-900 p-2 text-center text-sm focus-within:outline-2 hover:bg-blue-50">
+      <label className="mb-3 block cursor-pointer rounded-lg border border-dashed border-slate-400 bg-white p-4 text-center text-sm focus-within:outline-2 hover:border-accent">
         {uploading ? "Reading PDF..." : "Upload PDF"}
         <input type="file" accept=".pdf" onChange={handleFile} disabled={uploading} className="sr-only" />
       </label>
 
-      {pdfFiles.length === 0 && <p className="text-sm text-slate-600">No documents yet.</p>}
+      {pdfFiles.length === 0 && <p className="text-sm text-muted">No documents yet.</p>}
 
       <ul>
         {pdfFiles.map((pdf) => (
-          <li key={pdf.id} className="rounded px-2 py-1 hover:bg-slate-100">
-            <a
-              href={getPdfLink(pdf.id)}
-              target="_blank"
-              rel="noreferrer"
-              title={pdf.name}
-              className="block truncate text-sm hover:underline"
-            >
+          <li key={pdf.id} className="rounded-lg px-2 py-1 hover:bg-white">
+            <PdfLink file={pdf} page={1} title={pdf.name} className="block truncate text-sm hover:underline">
               {pdf.name}
-            </a>
-            <span className="mr-3 text-xs text-slate-600">
+            </PdfLink>
+            <span className="mr-3 text-xs text-muted">
               {pdf.pages} {pdf.pages === 1 ? "page" : "pages"}, {Math.ceil(pdf.size / 1024)} KB
             </span>
             <button onClick={() => onDelete(pdf.id)} className="text-xs text-red-700 hover:underline">

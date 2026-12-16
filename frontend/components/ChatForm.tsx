@@ -1,4 +1,6 @@
-import { FormEvent, useState } from "react";
+import { SendHorizontal } from "lucide-react";
+import { FormEvent, KeyboardEvent, useState } from "react";
+import { formatProvider } from "@/lib/format";
 import { PdfFile, Provider } from "@/types";
 
 type Props = {
@@ -9,49 +11,62 @@ type Props = {
   searchIn: string;
   onSearchInChange: (searchIn: string) => void;
   loading: boolean;
-  onSend: (text: string) => void;
+  onSend: (text: string) => Promise<boolean>;
 };
 
-// Input box with the AI provider and document dropdowns
+const selectStyle = "max-w-44 truncate rounded-md bg-canvas px-2 py-1.5 text-sm";
+
 export default function ChatForm(props: Props) {
   const [text, setText] = useState("");
+  const selected = props.providers.find((provider) => provider.name === props.provider);
 
-  // Sends the message and clears the input box
-  function handleSubmit(event: FormEvent) {
-    event.preventDefault();
+  async function send() {
     if (text.trim() === "" || props.loading) {
       return;
     }
-    props.onSend(text);
+
     setText("");
+    const sent = await props.onSend(text);
+    if (!sent) {
+      setText(text);
+    }
+  }
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    send();
+  }
+
+  // Enter sends the question and Shift + Enter adds a new line.
+  // isComposing is true while typing Hindi, Marathi and other languages with a keyboard tool
+  function handleKeyDown(event: KeyboardEvent) {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      send();
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border-t border-slate-300 bg-white p-4">
-      <div className="mb-3 flex flex-wrap gap-4 text-sm">
-        <label>
-          AI model{" "}
-          <select
-            value={props.provider}
-            onChange={(event) => props.onProviderChange(event.target.value)}
-            className="rounded border border-slate-300 p-1"
-          >
-            {props.providers.map((provider) => (
-              <option key={provider.name} value={provider.name} disabled={!provider.ready}>
-                {provider.name} ({provider.ready ? provider.model : "add API key"})
-              </option>
-            ))}
-          </select>
-        </label>
+    <form onSubmit={handleSubmit} className="px-4 pt-2 pb-4">
+      <div className="mx-auto max-w-3xl rounded-xl border border-slate-400 bg-white p-3 has-[textarea:focus]:border-accent">
+        <textarea
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={handleKeyDown}
+          rows={2}
+          placeholder={props.searchIn === "none" ? "Ask anything" : "Ask about your documents"}
+          aria-label="Your question"
+          className="w-full resize-none outline-none placeholder:text-muted"
+        />
 
-        <label>
-          Answer from{" "}
+        <div className="mt-2 flex flex-wrap items-center gap-2">
           <select
             value={props.searchIn}
             onChange={(event) => props.onSearchInChange(event.target.value)}
-            className="max-w-60 rounded border border-slate-300 p-1"
+            aria-label="Answer from"
+            className={selectStyle}
           >
-            <option value="none">AI only</option>
+            <option value="none">No documents</option>
             <option value="all">All documents</option>
             {props.pdfFiles.map((pdf) => (
               <option key={pdf.id} value={pdf.id}>
@@ -59,23 +74,32 @@ export default function ChatForm(props: Props) {
               </option>
             ))}
           </select>
-        </label>
-      </div>
 
-      <div className="flex gap-2">
-        <input
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          placeholder="Type your question"
-          aria-label="Your question"
-          className="min-w-0 flex-1 rounded border border-slate-300 px-3 py-2"
-        />
-        <button
-          disabled={props.loading}
-          className="rounded bg-blue-900 px-5 py-2 text-white hover:bg-blue-800 disabled:opacity-50"
-        >
-          Send
-        </button>
+          <select
+            value={props.provider}
+            onChange={(event) => props.onProviderChange(event.target.value)}
+            aria-label="AI provider"
+            className={selectStyle}
+          >
+            {props.providers.map((provider) => (
+              <option key={provider.name} value={provider.name} disabled={!provider.ready}>
+                {formatProvider(provider.name)}
+                {!provider.ready && " (add API key)"}
+              </option>
+            ))}
+          </select>
+          <span title="Model set in the .env file" className="text-sm text-muted">
+            {selected?.model}
+          </span>
+
+          <button
+            disabled={props.loading}
+            aria-label="Send"
+            className="ml-auto rounded-lg bg-accent p-2 text-white hover:bg-accent-dark disabled:opacity-50"
+          >
+            <SendHorizontal size={20} />
+          </button>
+        </div>
       </div>
     </form>
   );

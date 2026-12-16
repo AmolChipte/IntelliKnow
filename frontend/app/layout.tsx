@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "IntelliKnow",
+  title: { default: "IntelliKnow", template: "%s | IntelliKnow" },
   description: "Chat with AI and ask questions about your PDF documents",
 };
 

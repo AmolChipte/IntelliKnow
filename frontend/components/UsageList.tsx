@@ -1,3 +1,4 @@
+import { formatProvider } from "@/lib/format";
 import { UsageTotal } from "@/types";
 
 type Props = {
@@ -8,15 +9,18 @@ type Props = {
 export default function UsageList({ usageTotals }: Props) {
   return (
     <section>
-      <h2 className="mb-2 font-semibold">Token usage</h2>
+      <h2 className="mb-3 font-semibold">Token usage</h2>
 
-      {usageTotals.length === 0 && <p className="text-sm text-slate-600">No tokens used yet.</p>}
+      {usageTotals.length === 0 && <p className="text-sm text-muted">No tokens used yet.</p>}
 
-      <ul>
+      <ul className="divide-y divide-line">
         {usageTotals.map((usage) => (
-          <li key={usage.provider} className="px-2 py-1 text-sm">
-            {usage.provider}: {(usage.inputTokens + usage.outputTokens).toLocaleString()} tokens
-            <span className="block text-xs text-slate-600">
+          <li key={usage.provider} className="py-3">
+            <span className="text-sm">{formatProvider(usage.provider)}</span>
+            <span className="block text-2xl font-semibold">
+              {(usage.inputTokens + usage.outputTokens).toLocaleString()}
+            </span>
+            <span className="text-xs text-muted">
               {usage.inputTokens.toLocaleString()} input, {usage.outputTokens.toLocaleString()} output,{" "}
               {usage.answers} {usage.answers === 1 ? "answer" : "answers"}
             </span>

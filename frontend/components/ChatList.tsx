@@ -1,49 +1,58 @@
+import { Pencil, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { Conversation } from "@/types";
 
 type Props = {
   conversations: Conversation[];
+  emptyText: string;
   selectedId: number | null;
-  onOpen: (id: number) => void;
-  onNew: () => void;
+  onOpen: () => void;
   onRename: (conversation: Conversation) => void;
   onDelete: (id: number) => void;
 };
 
-// Shows the old chats in the sidebar
-export default function ChatList({ conversations, selectedId, onOpen, onNew, onRename, onDelete }: Props) {
+export default function ChatList({ conversations, emptyText, selectedId, onOpen, onRename, onDelete }: Props) {
   return (
-    <section>
-      <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-semibold">Chats</h2>
-        <button onClick={onNew} className="rounded bg-blue-900 px-3 py-1 text-sm text-white hover:bg-blue-800">
-          New chat
-        </button>
-      </div>
+    <>
+      {conversations.length === 0 && <p className="text-sm text-muted">{emptyText}</p>}
 
-      {conversations.length === 0 && <p className="text-sm text-slate-600">No chats yet.</p>}
-
-      <ul>
+      <ul className="flex flex-col gap-0.5">
         {conversations.map((conversation) => (
           <li
             key={conversation.id}
-            className={"rounded px-2 py-1 " + (conversation.id === selectedId ? "bg-blue-100" : "hover:bg-slate-100")}
+            className={
+              "flex items-center rounded-lg pr-1 " +
+              (conversation.id === selectedId ? "bg-white font-medium" : "hover:bg-white")
+            }
           >
-            <button
-              onClick={() => onOpen(conversation.id)}
+            <Link
+              href={`/chat/${conversation.id}`}
+              onClick={onOpen}
               title={conversation.title}
-              className="block w-full truncate text-left text-sm"
+              aria-current={conversation.id === selectedId ? "page" : undefined}
+              className="min-w-0 flex-1 truncate px-2 py-2 text-sm"
             >
               {conversation.title}
+            </Link>
+            <button
+              onClick={() => onRename(conversation)}
+              aria-label={"Rename " + conversation.title}
+              title="Rename"
+              className="p-1.5 text-muted hover:text-ink"
+            >
+              <Pencil size={14} />
             </button>
-            <button onClick={() => onRename(conversation)} className="mr-3 text-xs text-blue-800 hover:underline">
-              Rename
-            </button>
-            <button onClick={() => onDelete(conversation.id)} className="text-xs text-red-700 hover:underline">
-              Delete
+            <button
+              onClick={() => onDelete(conversation.id)}
+              aria-label={"Delete " + conversation.title}
+              title="Delete"
+              className="p-1.5 text-muted hover:text-red-700"
+            >
+              <Trash2 size={14} />
             </button>
           </li>
         ))}
       </ul>
-    </section>
+    </>
   );
 }

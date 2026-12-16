@@ -1,0 +1,57 @@
+name: intelliknow
+
+# 127.0.0.1 means only this computer can open these ports
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: intelliknow
+      POSTGRES_USER: intelliknow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-intelliknow}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U intelliknow -h 127.0.0.1"]
+      interval: 5s
+      retries: 10
+
+  ollama:
+    image: ollama/ollama
+    gpus: all
+    ports:
+      - "127.0.0.1:11435:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+  backend:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/intelliknow
+      DB_PASSWORD: ${DB_PASSWORD:-intelliknow}
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2:3b}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-not-set}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_started
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  db-data:
+  ollama-data:
+  uploads:

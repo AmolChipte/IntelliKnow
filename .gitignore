@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# IDE
+.idea/
+*.iml
+
+# Backend
+target/
+uploads/
+
+# Frontend
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo

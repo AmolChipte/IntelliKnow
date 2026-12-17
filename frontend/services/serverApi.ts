@@ -21,8 +21,8 @@ export function getConversations() {
   return get<Conversation[]>("/conversations");
 }
 
-export function getMessages(conversationId: number) {
-  return get<Message[]>(`/conversations/${conversationId}/messages`);
+export function getMessages(conversationId: string) {
+  return get<Message[]>(`/conversations/${encodeURIComponent(conversationId)}/messages`);
 }
 
 export function getPdfFiles() {

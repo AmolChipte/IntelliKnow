@@ -5,10 +5,10 @@ import { Conversation } from "@/types";
 type Props = {
   conversations: Conversation[];
   emptyText: string;
-  selectedId: number | null;
+  selectedId: string | null;
   onOpen: () => void;
   onRename: (conversation: Conversation) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: string) => void;
 };
 
 export default function ChatList({ conversations, emptyText, selectedId, onOpen, onRename, onDelete }: Props) {

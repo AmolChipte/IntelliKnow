@@ -14,7 +14,7 @@ export default function ChatsPanel({ conversations }: { conversations: Conversat
   const showToast = useToast();
   const [search, setSearch] = useState("");
 
-  const selectedId = params.id ? Number(params.id) : null;
+  const selectedId = params.id ?? null;
   const foundConversations = conversations.filter((conversation) =>
     conversation.title.toLowerCase().includes(search.trim().toLowerCase()),
   );
@@ -42,7 +42,7 @@ export default function ChatsPanel({ conversations }: { conversations: Conversat
     }
   }
 
-  async function handleDelete(id: number) {
+  async function handleDelete(id: string) {
     if (!confirm("Do you want to delete this chat?")) {
       return;
     }

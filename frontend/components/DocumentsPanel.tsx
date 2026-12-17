@@ -18,7 +18,7 @@ export default function DocumentsPanel({ pdfFiles }: { pdfFiles: PdfFile[] }) {
     try {
       const pdf = await api.uploadPdf(file);
       // The next question will use the new PDF
-      setSearchIn(String(pdf.id));
+      setSearchIn(pdf.id);
       showPdf(pdf, 1);
       showToast(`${pdf.name} is ready. Ask a question about it.`);
       router.refresh();
@@ -28,14 +28,14 @@ export default function DocumentsPanel({ pdfFiles }: { pdfFiles: PdfFile[] }) {
     setUploading(false);
   }
 
-  async function handleDelete(id: number) {
+  async function handleDelete(id: string) {
     if (!confirm("Do you want to delete this document?")) {
       return;
     }
 
     try {
       await api.deletePdf(id);
-      if (searchIn === String(id)) {
+      if (searchIn === id) {
         setSearchIn("none");
       }
       if (openPdf?.file.id === id) {

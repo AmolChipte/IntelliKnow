@@ -6,7 +6,7 @@ type Props = {
   pdfFiles: PdfFile[];
   uploading: boolean;
   onUpload: (file: File) => void;
-  onDelete: (id: number) => void;
+  onDelete: (id: string) => void;
 };
 
 // Shows the uploaded PDFs and the upload button

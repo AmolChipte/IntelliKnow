@@ -8,13 +8,13 @@ type Props = {
   params: Promise<{ id: string }>;
 };
 
-async function getTitle(id: number) {
+async function getTitle(id: string) {
   const conversations = await getConversations();
   return conversations.find((conversation) => conversation.id === id)?.title ?? "Chat";
 }
 
-// 400 comes when the id in the URL is not a valid number
-async function loadMessages(id: number) {
+// 400 comes when the id in the URL is not a valid UUID
+async function loadMessages(id: string) {
   try {
     return await getMessages(id);
   } catch (error) {
@@ -27,11 +27,11 @@ async function loadMessages(id: number) {
 
 // Shows the chat title in the browser tab
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  return { title: await getTitle(Number((await params).id)) };
+  return { title: await getTitle((await params).id) };
 }
 
 export default async function ChatPage({ params }: Props) {
-  const id = Number((await params).id);
+  const id = (await params).id;
   const [messages, title, providers, pdfFiles] = await Promise.all([
     loadMessages(id),
     getTitle(id),

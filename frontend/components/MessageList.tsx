@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import Markdown from "@/components/Markdown";
 import SourceList from "@/components/SourceList";
 import { Message, PdfFile } from "@/types";
 
@@ -23,13 +24,13 @@ export default function MessageList({ messages, pdfFiles, loading }: Props) {
           message.role === "user" ? (
             <h3
               key={index}
-              className="mt-8 border-t border-line pt-8 text-lg font-semibold wrap-break-word whitespace-pre-wrap first:mt-0 first:border-0 first:pt-0"
+              className="mt-8 ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-accent-soft px-4 py-2.5 wrap-break-word whitespace-pre-wrap first:mt-0"
             >
               {message.content}
             </h3>
           ) : (
-            <div key={index} className="mt-3">
-              <p className="leading-relaxed wrap-break-word whitespace-pre-wrap">{message.content}</p>
+            <div key={index} className="mt-5">
+              <Markdown text={message.content} />
               {message.sources && <SourceList sources={message.sources} pdfFiles={pdfFiles} />}
               {message.inputTokens != null && message.outputTokens != null && (
                 <p className="mt-3 text-xs text-muted">

@@ -12,7 +12,7 @@ import { Message, PdfFile, Provider } from "@/types";
 
 type Props = {
   // null for a new chat
-  conversationId: number | null;
+  conversationId: string | null;
   title: string;
   messages: Message[];
   providers: Provider[];
@@ -41,8 +41,7 @@ export default function ChatWorkspace({ conversationId, title, messages, provide
         provider,
         conversationId,
         useDocuments: searchIn !== "none",
-        // "none" and "all" are not numbers, so they become null
-        documentId: Number(searchIn) || null,
+        documentId: searchIn === "none" || searchIn === "all" ? null : searchIn,
       });
 
       // The transition keeps the question on the screen until the saved messages arrive from the server

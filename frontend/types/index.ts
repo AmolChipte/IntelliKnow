@@ -5,7 +5,7 @@ export type Provider = {
 };
 
 export type Conversation = {
-  id: number;
+  id: string;
   title: string;
 };
 
@@ -18,7 +18,7 @@ export type Message = {
 };
 
 export type PdfFile = {
-  id: number;
+  id: string;
   name: string;
   size: number;
   pages: number;
@@ -27,13 +27,13 @@ export type PdfFile = {
 export type ChatRequest = {
   message: string;
   provider: string;
-  conversationId: number | null;
+  conversationId: string | null;
   useDocuments: boolean;
-  documentId: number | null;
+  documentId: string | null;
 };
 
 export type ChatAnswer = {
-  conversationId: number;
+  conversationId: string;
   answer: string;
   sources: string;
   inputTokens: number;

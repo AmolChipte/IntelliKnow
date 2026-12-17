@@ -16,11 +16,11 @@ export function sendMessage(data: ChatRequest) {
   return sendJson<ChatAnswer>("POST", "/chat", data);
 }
 
-export function renameConversation(id: number, title: string) {
+export function renameConversation(id: string, title: string) {
   return sendJson<Conversation>("PUT", `/conversations/${id}`, { title });
 }
 
-export function deleteConversation(id: number) {
+export function deleteConversation(id: string) {
   return request<void>(API_URL, `/conversations/${id}`, { method: "DELETE" });
 }
 
@@ -30,11 +30,11 @@ export function uploadPdf(file: File) {
   return request<PdfFile>(API_URL, "/documents", { method: "POST", body: formData });
 }
 
-export function deletePdf(id: number) {
+export function deletePdf(id: string) {
   return request<void>(API_URL, `/documents/${id}`, { method: "DELETE" });
 }
 
 // Browsers open the PDF at the page given after #page=
-export function getPdfLink(id: number, page: number) {
+export function getPdfLink(id: string, page: number) {
   return `${API_URL}/api/documents/${id}/file#page=${page}`;
 }

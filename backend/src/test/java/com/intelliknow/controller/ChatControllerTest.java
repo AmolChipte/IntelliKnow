@@ -1,6 +1,6 @@
 package com.intelliknow.controller;
 
-import com.intelliknow.dto.ChatAnswer;
+import com.intelliknow.dto.ChatAnswerResponse;
 import com.intelliknow.service.ChatService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +10,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
@@ -33,7 +35,7 @@ class ChatControllerTest {
     // A normal question should return status 200 and the answer
     @Test
     void returnsAnswer() throws Exception {
-        when(chatService.sendMessage(any())).thenReturn(new ChatAnswer(1L, "Hi", "", 10, 5));
+        when(chatService.sendMessage(any())).thenReturn(new ChatAnswerResponse(UUID.randomUUID(), "Hi", "", 10, 5));
 
         mockMvc.perform(post("/api/chat").contentType(MediaType.APPLICATION_JSON).content(body))
                 .andExpect(status().isOk())

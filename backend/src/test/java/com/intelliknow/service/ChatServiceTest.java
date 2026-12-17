@@ -1,6 +1,6 @@
 package com.intelliknow.service;
 
-import com.intelliknow.dto.ChatAnswer;
+import com.intelliknow.dto.ChatAnswerResponse;
 import com.intelliknow.dto.ChatRequest;
 import com.intelliknow.entity.ChatMessage;
 import com.intelliknow.entity.Conversation;
@@ -18,6 +18,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -32,6 +33,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class ChatServiceTest {
+
+    private static final UUID CHAT_ID = UUID.randomUUID();
+    private static final UUID PDF_ID = UUID.randomUUID();
 
     private final ChatClient geminiClient = mock(ChatClient.class, RETURNS_DEEP_STUBS);
     private final ChatClient ollamaClient = mock(ChatClient.class, RETURNS_DEEP_STUBS);
@@ -48,7 +52,7 @@ class ChatServiceTest {
     @BeforeEach
     void setUp() {
         Conversation conversation = new Conversation();
-        conversation.setId(1L);
+        conversation.setId(CHAT_ID);
         when(conversationService.getOrCreate(any(), any())).thenReturn(conversation);
         when(usageService.save(any(), any())).thenReturn(new TokenUsage("ollama", 100, 20));
     }
@@ -63,10 +67,10 @@ class ChatServiceTest {
     void usesSelectedProvider() {
         when(geminiClient.prompt().messages(anyList()).call().chatResponse()).thenReturn(makeResponse("Hi from Gemini"));
 
-        ChatAnswer answer = chatService.sendMessage(new ChatRequest("Hello", "gemini", null, false, null));
+        ChatAnswerResponse answer = chatService.sendMessage(new ChatRequest("Hello", "gemini", null, false, null));
 
         assertEquals("Hi from Gemini", answer.answer());
-        assertEquals(1L, answer.conversationId());
+        assertEquals(CHAT_ID, answer.conversationId());
         assertEquals(100, answer.inputTokens());
         assertEquals(20, answer.outputTokens());
         verify(messageRepository, times(2)).save(any(ChatMessage.class));
@@ -108,6 +112,19 @@ class ChatServiceTest {
         verify(messageRepository, never()).save(any());
     }
 
+    // A question in a deleted chat should not use any AI tokens
+    @Test
+    void doesNotAskAiInDeletedChat() {
+        when(conversationService.findById(CHAT_ID))
+                .thenThrow(new ResponseStatusException(HttpStatus.NOT_FOUND, "Chat not found."));
+
+        assertThrows(ResponseStatusException.class,
+                () -> chatService.sendMessage(new ChatRequest("Hello", "gemini", CHAT_ID, false, null)));
+
+        verify(geminiClient, never()).prompt();
+        verify(moderationService, never()).checkInput(any());
+    }
+
     // Nothing should be saved when the AI is not working
     @Test
     void doesNotSaveWhenAiFails() {
@@ -126,15 +143,15 @@ class ChatServiceTest {
     @Test
     void addsOldQuestionToShortReply() {
         List<Document> parts = List.of(new Document("Array questions", Map.of()));
-        when(messageRepository.findTop6ByConversationIdOrderByIdDesc(1L)).thenReturn(List.of(
-                new ChatMessage(1L, "assistant", "Do you want the answers?", ""),
-                new ChatMessage(1L, "user", "Give me array questions", "")));
-        when(searchService.search("Give me array questions\nYes", 5L)).thenReturn(parts);
+        when(messageRepository.findTop6ByConversationIdOrderByCreatedAtDesc(CHAT_ID)).thenReturn(List.of(
+                new ChatMessage(CHAT_ID, "assistant", "Do you want the answers?", ""),
+                new ChatMessage(CHAT_ID, "user", "Give me array questions", "")));
+        when(searchService.search("Give me array questions\nYes", PDF_ID)).thenReturn(parts);
         when(searchService.buildPrompt("Yes", parts)).thenReturn("prompt with text");
         when(searchService.getSources(parts)).thenReturn("exam.pdf, page 6");
         when(ollamaClient.prompt().messages(anyList()).call().chatResponse()).thenReturn(makeResponse("Here are the answers"));
 
-        ChatAnswer answer = chatService.sendMessage(new ChatRequest("Yes", "ollama", 1L, true, 5L));
+        ChatAnswerResponse answer = chatService.sendMessage(new ChatRequest("Yes", "ollama", CHAT_ID, true, PDF_ID));
 
         assertEquals("exam.pdf, page 6", answer.sources());
     }
@@ -143,12 +160,12 @@ class ChatServiceTest {
     @Test
     void returnsSourcesWhenDocumentsAreUsed() {
         List<Document> parts = List.of(new Document("Java has classes", Map.of()));
-        when(searchService.search("What is Java?", 5L)).thenReturn(parts);
+        when(searchService.search("What is Java?", PDF_ID)).thenReturn(parts);
         when(searchService.buildPrompt("What is Java?", parts)).thenReturn("prompt with text");
         when(searchService.getSources(parts)).thenReturn("java.pdf, page 1");
         when(ollamaClient.prompt().messages(anyList()).call().chatResponse()).thenReturn(makeResponse("A language"));
 
-        ChatAnswer answer = chatService.sendMessage(new ChatRequest("What is Java?", "ollama", null, true, 5L));
+        ChatAnswerResponse answer = chatService.sendMessage(new ChatRequest("What is Java?", "ollama", null, true, PDF_ID));
 
         assertEquals("java.pdf, page 1", answer.sources());
     }

@@ -6,14 +6,15 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 // One row for each AI answer. It stays here even if the chat is deleted
 @Entity
 public class TokenUsage {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     private String provider;
     private int inputTokens;
@@ -32,7 +33,7 @@ public class TokenUsage {
     }
 
     // Gets the row id
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 

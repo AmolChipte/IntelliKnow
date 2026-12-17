@@ -1,8 +1,8 @@
 package com.intelliknow.controller;
 
-import com.intelliknow.dto.ChatAnswer;
+import com.intelliknow.dto.ChatAnswerResponse;
 import com.intelliknow.dto.ChatRequest;
-import com.intelliknow.dto.ProviderInfo;
+import com.intelliknow.dto.ProviderResponse;
 import com.intelliknow.service.ChatService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,16 +35,16 @@ public class ChatController {
 
     // Sends a question to the AI
     @PostMapping
-    public ChatAnswer sendMessage(@RequestBody ChatRequest request) {
+    public ChatAnswerResponse sendMessage(@RequestBody ChatRequest request) {
         return chatService.sendMessage(request);
     }
 
     // Gives the AI providers for the dropdown, Gemini is ready only when the key is added
     @GetMapping("/providers")
-    public List<ProviderInfo> getProviders() {
+    public List<ProviderResponse> getProviders() {
         boolean geminiReady = !geminiKey.isBlank() && !geminiKey.equals("not-set");
         return List.of(
-                new ProviderInfo("ollama", ollamaModel, true),
-                new ProviderInfo("gemini", geminiModel, geminiReady));
+                new ProviderResponse("ollama", ollamaModel, true),
+                new ProviderResponse("gemini", geminiModel, geminiReady));
     }
 }

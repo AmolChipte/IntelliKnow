@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/conversations")
@@ -35,20 +36,20 @@ public class ConversationController {
 
     // Gets the messages of one chat
     @GetMapping("/{id}/messages")
-    public List<ChatMessage> getMessages(@PathVariable Long id) {
+    public List<ChatMessage> getMessages(@PathVariable UUID id) {
         return conversationService.getMessages(id);
     }
 
     // Renames a chat
     @PutMapping("/{id}")
-    public Conversation rename(@PathVariable Long id, @RequestBody RenameRequest request) {
+    public Conversation rename(@PathVariable UUID id, @RequestBody RenameRequest request) {
         return conversationService.rename(id, request.title());
     }
 
     // Deletes a chat
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable UUID id) {
         conversationService.delete(id);
     }
 }

@@ -6,24 +6,28 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 public class Conversation {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     private String title;
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    // Empty for an active chat
+    private LocalDateTime deletedAt;
+
     // Gets the chat id
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
     // Sets the chat id
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 
@@ -40,5 +44,9 @@ public class Conversation {
     // Gets the date and time when the chat started
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public void setDeletedAt(LocalDateTime deletedAt) {
+        this.deletedAt = deletedAt;
     }
 }

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class SearchService {
@@ -19,7 +20,7 @@ public class SearchService {
     }
 
     // Finds the 8 parts of the documents that are closest to the question
-    public List<Document> search(String question, Long documentId) {
+    public List<Document> search(String question, UUID documentId) {
         SearchRequest.Builder request = SearchRequest.builder().query(question).topK(8);
 
         if (documentId != null) {

@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/documents")
@@ -44,7 +45,7 @@ public class PdfController {
 
     // Opens the PDF in the browser
     @GetMapping("/{id}/file")
-    public ResponseEntity<Resource> openFile(@PathVariable Long id) {
+    public ResponseEntity<Resource> openFile(@PathVariable UUID id) {
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_PDF)
                 .body(pdfService.getFile(id));
@@ -53,7 +54,7 @@ public class PdfController {
     // Deletes a PDF
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(@PathVariable Long id) {
+    public void delete(@PathVariable UUID id) {
         pdfService.delete(id);
     }
 }

@@ -1,6 +1,6 @@
 package com.intelliknow.service;
 
-import com.intelliknow.dto.UsageTotal;
+import com.intelliknow.dto.UsageResponse;
 import com.intelliknow.entity.TokenUsage;
 import com.intelliknow.repository.TokenUsageRepository;
 import org.springframework.ai.chat.metadata.Usage;
@@ -28,7 +28,7 @@ public class UsageService {
     }
 
     // Gets the total tokens of each provider
-    public List<UsageTotal> getTotals() {
+    public List<UsageResponse> getTotals() {
         return usageRepository.getTotals();
     }
 }

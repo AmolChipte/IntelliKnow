@@ -17,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -28,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @EnabledIfEnvironmentVariable(named = "RUN_EVALUATION", matches = "true")
 class RagEvaluationTest {
 
-    // Real PDFs never have this id, so their data is not touched
-    private static final Long TEST_ID = -1L;
+    // A new random id, so the data of real PDFs is not touched
+    private static final UUID TEST_ID = UUID.randomUUID();
 
     @Autowired
     private SearchService searchService;

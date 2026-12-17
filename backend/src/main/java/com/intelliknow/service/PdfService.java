@@ -21,6 +21,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class PdfService {
@@ -41,7 +42,7 @@ public class PdfService {
 
     // Gets the list of uploaded PDFs
     public List<PdfFile> getAll() {
-        return pdfFileRepository.findAllByOrderByIdDesc();
+        return pdfFileRepository.findAllByOrderByUploadedAtDesc();
     }
 
     // Reads the PDF, saves its text in the vector database and keeps the file
@@ -60,14 +61,14 @@ public class PdfService {
     }
 
     // Gets the original PDF so that the user can open it
-    public Resource getFile(Long id) {
+    public Resource getFile(UUID id) {
         findById(id);
         return new FileSystemResource(getPath(id));
     }
 
     // Deletes the PDF from the database, the vector store and the folder
     @Transactional
-    public void delete(Long id) {
+    public void delete(UUID id) {
         PdfFile pdfFile = findById(id);
         vectorStore.delete("documentId == '" + id + "'");
         pdfFileRepository.delete(pdfFile);
@@ -132,8 +133,8 @@ public class PdfService {
         }
     }
 
-    // Saves the PDF in the uploads folder, for example uploads/5.pdf
-    private void saveFile(MultipartFile file, Long id) {
+    // Saves the PDF in the uploads folder, with the id as the file name
+    private void saveFile(MultipartFile file, UUID id) {
         try {
             Files.createDirectories(Path.of(uploadFolder));
             Files.write(getPath(id), file.getBytes());
@@ -144,13 +145,13 @@ public class PdfService {
     }
 
     // Finds a PDF or sends a 404 error
-    private PdfFile findById(Long id) {
+    private PdfFile findById(UUID id) {
         return pdfFileRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Document not found."));
     }
 
     // Gives the location of a saved PDF
-    private Path getPath(Long id) {
+    private Path getPath(UUID id) {
         return Path.of(uploadFolder, id + ".pdf");
     }
 }

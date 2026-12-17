@@ -1,6 +1,6 @@
 package com.intelliknow.controller;
 
-import com.intelliknow.dto.UsageTotal;
+import com.intelliknow.dto.UsageResponse;
 import com.intelliknow.service.UsageService;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,7 +21,7 @@ public class UsageController {
 
     // Gets the total tokens used by Gemini and Ollama
     @GetMapping
-    public List<UsageTotal> getTotals() {
+    public List<UsageResponse> getTotals() {
         return usageService.getTotals();
     }
 }

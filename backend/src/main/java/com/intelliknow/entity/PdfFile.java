@@ -6,13 +6,14 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 public class PdfFile {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     private String name;
     private long size;
@@ -20,12 +21,12 @@ public class PdfFile {
     private LocalDateTime uploadedAt = LocalDateTime.now();
 
     // Gets the PDF id
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
     // Sets the PDF id
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 

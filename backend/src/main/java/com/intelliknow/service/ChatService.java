@@ -1,6 +1,6 @@
 package com.intelliknow.service;
 
-import com.intelliknow.dto.ChatAnswer;
+import com.intelliknow.dto.ChatAnswerResponse;
 import com.intelliknow.dto.ChatRequest;
 import com.intelliknow.entity.ChatMessage;
 import com.intelliknow.entity.Conversation;
@@ -20,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class ChatService {
@@ -48,10 +49,15 @@ public class ChatService {
     }
 
     // Gets the answer from the AI and saves the question and answer
-    public ChatAnswer sendMessage(ChatRequest request) {
+    public ChatAnswerResponse sendMessage(ChatRequest request) {
         String question = request.message();
         if (question == null || question.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Please type a message.");
+        }
+
+        // Stop before using the AI if the chat is deleted
+        if (request.conversationId() != null) {
+            conversationService.findById(request.conversationId());
         }
 
         moderationService.checkInput(question);
@@ -75,12 +81,12 @@ public class ChatService {
         Conversation conversation = conversationService.getOrCreate(request.conversationId(), question);
         saveMessages(conversation.getId(), question, answer, sources, usage);
 
-        return new ChatAnswer(conversation.getId(), answer, sources,
+        return new ChatAnswerResponse(conversation.getId(), answer, sources,
                 usage.getInputTokens(), usage.getOutputTokens());
     }
 
     // Saves the question and the answer in the chat history
-    private void saveMessages(Long conversationId, String question, String answer, String sources, TokenUsage usage) {
+    private void saveMessages(UUID conversationId, String question, String answer, String sources, TokenUsage usage) {
         messageRepository.save(new ChatMessage(conversationId, "user", question, ""));
 
         ChatMessage answerMessage = new ChatMessage(conversationId, "assistant", answer, sources);
@@ -90,13 +96,13 @@ public class ChatService {
     }
 
     // Gets the last messages so that the AI remembers the chat
-    private List<Message> getOldMessages(Long conversationId) {
+    private List<Message> getOldMessages(UUID conversationId) {
         List<Message> messages = new ArrayList<>();
         if (conversationId == null) {
             return messages;
         }
 
-        for (ChatMessage message : messageRepository.findTop6ByConversationIdOrderByIdDesc(conversationId)) {
+        for (ChatMessage message : messageRepository.findTop6ByConversationIdOrderByCreatedAtDesc(conversationId)) {
             // The newest message comes first from the database, so we add each one at the start
             if (message.getRole().equals("user")) {
                 messages.add(0, new UserMessage(message.getContent()));
@@ -123,7 +129,7 @@ public class ChatService {
     }
 
     // Searches the uploaded PDFs for text related to the question
-    private List<Document> searchDocuments(String searchText, Long documentId) {
+    private List<Document> searchDocuments(String searchText, UUID documentId) {
         List<Document> parts;
         try {
             parts = searchService.search(searchText, documentId);

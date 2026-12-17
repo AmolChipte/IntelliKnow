@@ -6,14 +6,17 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
+import java.time.LocalDateTime;
+import java.util.UUID;
+
 @Entity
 public class ChatMessage {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
-    private Long conversationId;
+    private UUID conversationId;
 
     // "user" or "assistant"
     private String role;
@@ -28,12 +31,15 @@ public class ChatMessage {
     private Integer inputTokens;
     private Integer outputTokens;
 
+    // UUIDs are random, so messages are sorted by time
+    private LocalDateTime createdAt = LocalDateTime.now();
+
     // JPA needs an empty constructor
     public ChatMessage() {
     }
 
     // Makes a new message before saving it
-    public ChatMessage(Long conversationId, String role, String content, String sources) {
+    public ChatMessage(UUID conversationId, String role, String content, String sources) {
         this.conversationId = conversationId;
         this.role = role;
         this.content = content;
@@ -41,12 +47,12 @@ public class ChatMessage {
     }
 
     // Gets the message id
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
     // Gets the id of the chat that has this message
-    public Long getConversationId() {
+    public UUID getConversationId() {
         return conversationId;
     }
 
@@ -83,5 +89,9 @@ public class ChatMessage {
     // Sets the tokens used by the AI to answer
     public void setOutputTokens(Integer outputTokens) {
         this.outputTokens = outputTokens;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 }
